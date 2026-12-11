@@ -857,7 +857,7 @@ class CoreTests(unittest.TestCase):
             def open(self, request, timeout):
                 self.calls += 1
                 if self.calls == 1:
-                    raise urllib.error.HTTPError("https://example.com", self.code, "error", {}, None)
+                    raise urllib.error.HTTPError("https://example.com", self.code, "error", {}, io.BytesIO())
                 return "ok"
         for code in (502, 504):
             opener = Opener()
