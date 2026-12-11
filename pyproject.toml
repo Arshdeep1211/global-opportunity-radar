@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-jobs = ["python-jobspy==1.4.1"]
+jobs = ["python-jobspy==1.5.0"]
 osm = ["osmium==4.3.2"]
 
 [project.scripts]
