@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "title": "Business analyst for a process mapping project",
+      "opportunity_type": "freelance",
+      "description": "Synthetic example: map a service process and document requirements.",
+      "company": "Example Process Studio",
+      "location": "Munich, Germany",
+      "country": "DE",
+      "work_type": "contract",
+      "remote_eligibility": "unverified",
+      "application_cost": "unverified"
+    },
+    {
+      "title": "Unpaid business analyst volunteer project",
+      "opportunity_type": "freelance",
+      "description": "Synthetic example used to show a hard filter.",
+      "company": "Example Data Cooperative",
+      "location": "Munich, Germany",
+      "country": "DE",
+      "application_cost": "unverified"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "global-opportunity-radar"
+version = "0.1.0"
+description = "Deterministic company, job, freelance and tender opportunity radar"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+dependencies = [
+  "pycountry==24.6.1; python_version < '3.10'",
+  "pycountry==26.2.16; python_version >= '3.10'",
+  "defusedxml==0.7.1",
+]
+
+[project.optional-dependencies]
+jobs = ["python-jobspy==1.4.1"]
+osm = ["osmium==4.3.2"]
+
+[project.scripts]
+opportunity-radar = "opportunity_radar.cli:main"
+opportunity-radar-web = "opportunity_radar.web:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+opportunity_radar = ["web/*.html", "web/*.css", "web/*.js"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

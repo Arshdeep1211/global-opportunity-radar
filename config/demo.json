@@ -1,0 +1,27 @@
+{
+  "database": "data/demo.sqlite3",
+  "demo_mode": true,
+  "deployment_mode": "local",
+  "locations": {
+    "Munich": {"country": "DE", "latitude": 48.137154, "longitude": 11.576124}
+  },
+  "companies": {
+    "providers": ["licensed_csv"],
+    "china_providers": ["licensed_csv"],
+    "csv_file": "samples/companies.csv",
+    "csv_license": "CC0-1.0",
+    "csv_attribution": "Global Opportunity Radar synthetic examples",
+    "exports": ["outputs/demo-companies.json", "outputs/demo-companies.csv"]
+  },
+  "jobs": {"providers": [], "career_site_checks": 0},
+  "freelance": {
+    "providers": ["sample_import"],
+    "ingestion_files": {"sample_import": "samples/opportunities.json"},
+    "exports": ["outputs/demo-opportunities.json", "outputs/demo-opportunities.csv"]
+  },
+  "filters": {
+    "include_keywords": ["business analyst"],
+    "exclude_keywords": ["unpaid"]
+  },
+  "scoring": {"mode": "keyword", "keywords": ["business analyst", "process mapping"]}
+}

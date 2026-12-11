@@ -1,0 +1,14 @@
+.venv/
+.venv311/
+.python/
+.uv-cache/
+.bin/
+data/
+outputs/
+dist/
+.env
+.env.*
+__pycache__/
+*.pyc
+*.egg-info/
+.DS_Store

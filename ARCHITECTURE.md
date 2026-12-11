@@ -1,0 +1,21 @@
+# Architecture
+
+The CLI and local dashboard call one deterministic `Radar` controller. Company, job, freelance, and tender providers return normalized models with explicit eligibility, rate, deadline, language and evidence fields when known. The controller applies radius and hard screening rules, deduplicates, scores eligible records, and writes SQLite. The UI reads saved records and current screening decisions through a loopback-only API. Large JSON responses use gzip when the client supports it. SQLite uses WAL and a 10-second busy timeout so dashboard reads can continue during a write; the server still permits only one scan at a time.
+
+Review decisions live in a separate SQLite table keyed by canonical opportunity ID. Provider rescans update source data without resetting saved or dismissed decisions. The default feed hides currently excluded or dismissed records; the All states view retains access to history.
+
+Manual source checks live in `opportunity_verifications`, separate from review decisions. A check records the evidence URL, listing open status, work eligibility, application cost, and check time against a fingerprint of provider facts. Scoring and review status are excluded from that fingerprint. A changed provider record invalidates the check without deleting its history. Positive checks expire after seven days; negative checks remain active until the source changes or the user clears them. Current checks participate in hard filtering before scoring.
+
+Provider outcomes live in a separate `provider_runs` table keyed by channel and source. An error keeps the previous `last_success` timestamp while updating the latest attempt and status. Error labels omit raw URLs and exception messages to reduce accidental credential disclosure.
+
+The HTTP server uses a per-process session token, host/origin checks, bounded JSON inputs, and a single-scan lock. Public provider responses use bounded HTTPS reads with redirects rejected. These controls protect the local workflow; they do not provide multiuser authentication or hosted deployment security.
+
+`deployment_mode=local` permits limited use of public Overpass. Hosted mode requires controlled Overpass endpoints, an operator-supplied licensed company CSV, or a regional OSM extract. The OSM extract adapter streams nodes and ways offline via the optional `osmium` package; it does not refresh the source file. The application cannot verify endpoint ownership or data rights. Hosted architecture, operations, privacy controls, and external review remain roadmap work.
+
+`config/demo.json` routes all discovery to synthetic local files under `samples/`. It exercises the same controller, filtering, persistence, and UI without network access or credentials. Demo data is never mixed into the live Munich configuration.
+
+Both Munich configs route company discovery to a local Oberbayern PBF extract. `scripts/update_osm_extract.py` fetches the fixed Geofabrik file, accepts only the publisher's same-directory dated-file redirect, and verifies its published transfer checksum before replacing the local copy. The app scans that local file without contacting Overpass; jobs and tenders may still use their own network providers.
+`companies.osm_extract_files` chooses a local extract by normalized country code. A configured map prevents a regional file from being reused for an unrelated country. The old single-file setting remains available for explicitly single-region setups; hosted mode validates that configured extract paths exist.
+
+Career discovery keeps its per-company check time in `career_site_checks`. Each job scan checks a bounded, rotating set of company sites, first visiting unchecked sites and then the oldest checks. Discovery follows at most one same-host careers link and prefers detected ATS board links. This bounds requests per scan; it does not guarantee discovery from sites without accessible career links.
+When a selected site has no supported ATS board, the optional `generic` provider reads `JobPosting` JSON-LD from a successfully reached career page. Guessed paths without a successful fetch are not queried again. It makes one bounded HTTPS request, ignores ambiguous entries without a distinct URL on multi-job pages, and stores the original posting link as source evidence. It does not execute page scripts or crawl linked jobs.

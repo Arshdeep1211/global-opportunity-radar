@@ -1,0 +1,208 @@
+{
+  "database": "data/opportunities.sqlite3",
+  "deployment_mode": "local",
+  "locations": {
+    "Munich": {
+      "country": "DE",
+      "latitude": 48.137154,
+      "longitude": 11.576124
+    }
+  },
+  "companies": {
+    "providers": [
+      "openstreetmap_extract"
+    ],
+    "china_providers": [
+      "amap",
+      "baidu",
+      "openstreetmap_extract"
+    ],
+    "exclude_categories": [
+      "government",
+      "diplomatic",
+      "association",
+      "religion",
+      "political_party",
+      "ngo"
+    ],
+    "osm_extract_file": "data/osm/oberbayern-latest.osm.pbf",
+    "osm_extract_files": {"DE": "data/osm/oberbayern-latest.osm.pbf"},
+    "exports": [
+      "outputs/companies.json",
+      "outputs/companies.csv"
+    ]
+  },
+  "jobs": {
+    "providers": [
+      "generic",
+      "remotive",
+      "arbeitnow"
+    ],
+    "search_term": "software data AI consultant",
+    "location": "Munich, Germany",
+    "results_wanted": 25,
+    "jobspy_sites": [
+      "linkedin",
+      "glassdoor"
+    ],
+    "career_site_checks": 15,
+    "greenhouse_tokens": {},
+    "lever_sites": {},
+    "exports": [
+      "outputs/jobs.json",
+      "outputs/jobs.csv"
+    ]
+  },
+  "freelance": {
+    "providers": [
+      "freelancer",
+      "malt",
+      "peopleperhour",
+      "workana",
+      "linkedin_signals",
+      "hacker_news",
+      "ted",
+      "ungm",
+      "world_bank"
+    ],
+    "exports": [
+      "outputs/freelance.json",
+      "outputs/freelance.csv"
+    ],
+    "freelancer": {
+      "endpoint": "",
+      "token_env": "FREELANCER_API_TOKEN"
+    },
+    "ingestion_files": {
+      "malt": "data/inbox/malt.json",
+      "peopleperhour": "data/inbox/peopleperhour.json",
+      "workana": "data/inbox/workana.json",
+      "linkedin_signals": "data/inbox/linkedin_signals.json",
+      "hacker_news": "data/inbox/hacker_news.json"
+    },
+    "hacker_news": {
+      "queries": ["SEEKING FREELANCER", "looking for freelancer"],
+      "limit": 20
+    },
+    "tender_feeds": {
+      "ted": {
+        "query": "FT~\"software\" AND buyer-country=DEU SORT BY publication-date DESC",
+        "limit": 20,
+        "scope": "ACTIVE"
+      },
+      "ungm": {},
+      "world_bank": {
+        "limit": 20
+      }
+    }
+  },
+  "filters": {
+    "exclude_keywords": [
+      "internship",
+      "unpaid",
+      "volunteer",
+      "commission only",
+      "commission-only"
+    ],
+    "excluded_title_keywords": ["senior", "principal", "director"],
+    "excluded_seniorities": ["senior", "principal", "director"],
+    "max_age_days": 7,
+    "free_application_only": true,
+    "require_germany_eligibility": true,
+    "include_keywords": [
+      "digital transformation",
+      "AI transformation",
+      "business analyst",
+      "business analysis",
+      "requirements",
+      "process improvement",
+      "IT project",
+      "project coordinator",
+      "project coordination",
+      "PMO",
+      "product operations",
+      "product manager",
+      "strategy",
+      "business intelligence",
+      "market research",
+      "public sector digitalization",
+      "engineering project"
+    ],
+    "include_job_title_keywords": [
+      "business analyst", "business analysis", "product manager", "product operations",
+      "project manager", "project coordinator", "pmo", "transformation",
+      "business intelligence", "data analyst", "market research", "strategy",
+      "process improvement", "requirements", "AI engineer", "AI ops",
+      "product analytics", "master data", "engineering project"
+    ],
+    "freshness_exception_days": 14
+  },
+  "scoring": {
+    "mode": "keyword",
+    "keywords": [
+      "AI transformation",
+      "digital transformation",
+      "business analysis",
+      "requirements",
+      "process improvement",
+      "project management",
+      "project coordination",
+      "PMO",
+      "product management",
+      "strategy",
+      "business intelligence",
+      "market research",
+      "SAP",
+      "Python"
+    ]
+  },
+  "search_profile": {
+    "base_country": "DE",
+    "target_countries": [
+      "DE",
+      "GB",
+      "BE",
+      "DK",
+      "SE",
+      "IT",
+      "ES",
+      "PT",
+      "AT",
+      "CH",
+      "FR",
+      "NO",
+      "KR",
+      "JP",
+      "CN",
+      "US",
+      "CA"
+    ],
+    "portugal_cities": [
+      "Lisbon"
+    ],
+    "africa": "search by country and report verified matches only",
+    "germany_minimum": 5,
+    "other_country_target_per_country": "1-3 where verified",
+    "freshness_days": 7,
+    "freshness_exception_days": 14,
+    "freshness_exception_requires": "original client visibly active and applications open",
+    "eligibility": "work legally and practically from Germany or travel where required",
+    "application_cost": "free; paid memberships, subscriptions and bid credits excluded; Upwork Connects reported separately",
+    "required_evidence": [
+      "client country",
+      "work location",
+      "remote eligibility",
+      "original posting date",
+      "budget or rate",
+      "fit rationale",
+      "direct application link",
+      "cost or restriction"
+    ],
+    "application_tracking": [
+      "found",
+      "proposed",
+      "submitted",
+      "blocked"
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.9', '3.11']
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.0.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install core package
+        run: python -m pip install --upgrade pip && python -m pip install -e .
+      - name: Install offline OSM extra
+        if: matrix.python-version == '3.11'
+        run: python -m pip install -e '.[osm]'
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Check JavaScript syntax
+        run: node --check src/opportunity_radar/web/app.js
+      - name: Scan Python security patterns
+        if: matrix.python-version == '3.11'
+        run: python -m pip install bandit==1.9.4 && python -m bandit -r src/opportunity_radar scripts -ll -q
+      - name: Audit installed dependencies
+        run: python -m pip install pip-audit && python -m pip_audit .
+      - name: Audit optional job dependencies
+        if: matrix.python-version == '3.11'
+        run: python -m pip_audit -r requirements-jobs.txt
+      - name: Check release archive
+        run: python scripts/build_release.py --verify-tracked

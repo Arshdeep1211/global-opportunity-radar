@@ -1,0 +1,4 @@
+name,latitude,longitude,country,category,address,source_id
+Example Process Studio,48.1400,11.5800,DE,consulting,"Sample Street 1, Munich",example-process-studio
+Example Data Cooperative,48.1550,11.6000,DE,it,"Sample Street 2, Munich",example-data-cooperative
+Outside Radius Example,52.5200,13.4050,DE,it,"Sample Street 3, Berlin",outside-radius-example
