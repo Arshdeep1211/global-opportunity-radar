@@ -11,6 +11,51 @@ from ..safe_network import fetch_json
 from .base import OpportunityProvider
 
 
+def parse_project_alert(text):
+    """Extract only actual listing links and nearby facts from plain-text alerts."""
+    if not isinstance(text, str) or not text.strip() or len(text) > 12000:
+        raise ValueError("Paste a project alert of at most 12,000 characters")
+    result, seen = [], set()
+    blocks = re.split(r"(?m)^\s*-{5,}(?:\s+-{5,})*\s*$", text)
+    for block in blocks:
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        for i, line in enumerate(lines):
+            match = re.fullmatch(r"(https://www\.(?:freelancermap\.de/nproj/\d+\.html|freelance\.de/projekte/projekt-\d+(?:-[A-Za-z0-9_-]+)?))(?:\?[^\s]*)?", line)
+            if not match or match[1] in seen:
+                continue
+            url = match[1]  # Strip email tracking parameters before saving.
+            previous = lines[:i]
+            if "freelancermap.de" in url:
+                date_index = next((j for j, value in enumerate(previous) if value.startswith("Erstellt:")), -1)
+                if date_index < 1:
+                    continue
+                title = previous[date_index - 1]
+                date_match = re.search(r"\b(\d{2}\.\d{2}\.\d{4})\b", previous[date_index])
+                try:
+                    posted = datetime.strptime(date_match[1], "%d.%m.%Y").date().isoformat() if date_match else ""
+                except ValueError:
+                    posted = ""
+                details = previous[date_index + 1:]
+                company = next((v[4:].strip() for v in details if v.startswith("Von:")), "")
+                location = next((v[4:].strip() for v in details if v.startswith("Ort:")), "")
+            else:
+                if len(previous) < 3 or not previous[-2].lower().startswith(("ab ", "start:")):
+                    continue
+                title, start, location = previous[-3:]
+                company, posted, details = "", "", [start]
+            if not title or len(title) > 250 or len(location) > 250 or len(company) > 250:
+                continue
+            seen.add(url)
+            result.append({"title": title, "url": url, "opportunity_type": "freelance", "company": company,
+                           "location": location, "posted_at": posted,
+                           "description": "Imported from a project alert. Check listing availability and fees. " + " | ".join(details)[:3500]})
+            if len(result) == 20:
+                return result
+    if not result:
+        raise ValueError("No supported project listings found in the pasted alert")
+    return result
+
+
 def _feed_rows(data, keys, allow_mapping=False):
     if isinstance(data, list):
         rows = data

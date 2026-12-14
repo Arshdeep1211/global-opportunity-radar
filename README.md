@@ -62,6 +62,8 @@ Scans write SQLite to `data/opportunities.sqlite3` and current scan JSON/CSV exp
 
 Use **Add a job or freelance project from another site** to save a listing from Malt, LinkedIn or another source. Enter its original HTTPS link, title, and any known facts; the app does not visit the link or fabricate a posting date. The lead appears under **Saved**, even if a current screening rule excludes it from Active. Duplicate links preserve the existing record and its review state.
 
+Use **Import freelance project alert** to paste a plain-text German Freelancermap or freelance.de project recommendation email. The local parser recognizes up to 20 listings, removes tracking query strings, and imports them into Saved without storing the original email or following its links. Unknown posting dates remain unknown; check availability and application costs on the listing.
+
 ## Sources and configuration
 
 ### Companies

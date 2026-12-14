@@ -396,6 +396,32 @@ class CoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "malformed"):
                 provider.search({})
 
+    def test_project_alert_import_extracts_only_listing_links(self):
+        from opportunity_radar.providers.freelance import parse_project_alert
+        alert = """Hallo,
+Business Analyst Test
+Erstellt: 10.12.2026 um 15:56 Uhr
+Von: Example GmbH
+Ort: Berlin
+Remote: 80 %
+https://www.freelancermap.de/nproj/123.html?agent=123&token=test
+-----------------------------
+https://www.freelancermap.de/projektagent-konfigurieren.html?id=123
+--------------------  --------------------
+Requirements Analyst
+ab Januar 2027
+D-Hannover
+https://www.freelance.de/projekte/projekt-456-Requirements-Analyst?utm_source=email
+-------------------------------------------
+https://www.freelance.de/search/ajax.php?action=deactivate
+"""
+        rows = parse_project_alert(alert)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["posted_at"], "2026-12-10")
+        self.assertEqual(rows[0]["url"], "https://www.freelancermap.de/nproj/123.html")
+        self.assertEqual(rows[1]["posted_at"], "")
+        self.assertEqual(rows[1]["url"], "https://www.freelance.de/projekte/projekt-456-Requirements-Analyst")
+
     def test_manual_lead_retains_unknown_facts_and_existing_review(self):
         with tempfile.TemporaryDirectory() as tmp:
             radar = Radar({"database": str(Path(tmp) / "db.sqlite"), "filters": {"max_age_days": 7}})

@@ -138,7 +138,7 @@ def handler_factory(config_path, port=8765):
             self.wfile.write(content)
 
         def do_POST(self):
-            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead"}:
+            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead", "/api/project-alert"}:
                 return self.send_error(404)
             if not self._local_request(): return self.send_error(403)
             origin = self.headers.get("Origin", "")
@@ -156,6 +156,13 @@ def handler_factory(config_path, port=8765):
                 if not isinstance(data, dict): raise ValueError("JSON object required")
                 if self.path == "/api/manual-lead":
                     return self.send_json(self._radar().add_manual_lead(data))
+                if self.path == "/api/project-alert":
+                    from .providers.freelance import parse_project_alert
+                    leads = parse_project_alert(data.get("text"))
+                    radar = self._radar()
+                    results = [radar.add_manual_lead(lead) for lead in leads]
+                    return self.send_json({"saved": sum(not row["already_exists"] for row in results),
+                                           "duplicates": sum(row["already_exists"] for row in results)})
                 if self.path == "/api/review":
                     identifier = data.get("id", "")
                     if not isinstance(identifier, str) or len(identifier) > 2048:

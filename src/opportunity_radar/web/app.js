@@ -357,3 +357,12 @@ $('manual-lead').addEventListener('submit', async event => {
   } catch (error) { $('status').textContent = error.message; }
   finally { button.disabled = false; }
 });
+$('project-alert').addEventListener('submit', async event => {
+  event.preventDefault(); const form = event.currentTarget; const button = form.querySelector('button'); button.disabled = true;
+  try {
+    const response = await fetch('/api/project-alert', {method:'POST', headers:{'Content-Type':'application/json','X-Radar-Token':sessionToken}, body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+    const result = await response.json(); if (!response.ok) throw Error(result.error || 'Could not import projects');
+    form.reset(); $('filter').value='freelance'; $('review-filter').value='saved'; $('verification-filter').value='all'; $('search').value='';
+    await refresh(); $('status').textContent=`Imported ${result.saved} projects; ${result.duplicates} already saved. Check the listing for availability and costs.`;
+  } catch(error) { $('status').textContent=error.message; } finally { button.disabled=false; }
+});
