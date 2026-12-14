@@ -138,7 +138,7 @@ def handler_factory(config_path, port=8765):
             self.wfile.write(content)
 
         def do_POST(self):
-            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches"}:
+            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead"}:
                 return self.send_error(404)
             if not self._local_request(): return self.send_error(403)
             origin = self.headers.get("Origin", "")
@@ -154,6 +154,8 @@ def handler_factory(config_path, port=8765):
                     return self.send_json({"error": "Request too large"}, 413)
                 data = json.loads(self.rfile.read(length) or b"{}")
                 if not isinstance(data, dict): raise ValueError("JSON object required")
+                if self.path == "/api/manual-lead":
+                    return self.send_json(self._radar().add_manual_lead(data))
                 if self.path == "/api/review":
                     identifier = data.get("id", "")
                     if not isinstance(identifier, str) or len(identifier) > 2048:

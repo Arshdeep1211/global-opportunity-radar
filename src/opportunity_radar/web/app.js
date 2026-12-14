@@ -343,3 +343,17 @@ $('scan').addEventListener('click', async () => {
   finally { button.disabled = false; }
 });
 getSession().then(refresh).catch(error => { $('status').textContent = error.message; });
+$('manual-lead').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button'); button.disabled = true;
+  try {
+    const response = await fetch('/api/manual-lead', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Radar-Token': sessionToken}, body: JSON.stringify(Object.fromEntries(new FormData(form)))});
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || 'Could not save lead');
+    form.reset(); $('filter').value = 'opportunities'; $('review-filter').value = result.already_exists ? 'all' : 'saved'; $('verification-filter').value = 'all'; $('search').value = '';
+    await refresh();
+    $('status').textContent = result.already_exists ? 'This link is already in your records. Existing review history was retained.' : `Lead saved.${Object.keys(result.filter_reasons).length ? ' Needs review: ' + Object.keys(result.filter_reasons).join(', ') + '.' : ''}`;
+  } catch (error) { $('status').textContent = error.message; }
+  finally { button.disabled = false; }
+});

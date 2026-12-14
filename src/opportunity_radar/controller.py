@@ -394,6 +394,35 @@ class Radar:
         self._export([type("Record", (), {"to_dict": lambda self, row=row: row})() for row in kept], kind, cfg)
         return {"counts": states, "filter_reasons": filter_reasons, "items": kept}
 
+    def add_manual_lead(self, data):
+        """Save a person-supplied lead without fetching its URL or inventing facts."""
+        from .models import Opportunity
+        from .normalize import opportunity_key
+        limits = {"title": 250, "url": 2048, "opportunity_type": 20, "company": 250,
+                  "location": 250, "posted_at": 10, "description": 4000}
+        fields = {}
+        for name, limit in limits.items():
+            value = data.get(name, "")
+            if not isinstance(value, str) or len(value) > limit:
+                raise ValueError(f"Invalid {name}")
+            fields[name] = value.strip()
+        if not fields["title"] or fields["opportunity_type"] not in {"job", "freelance", "tender"}:
+            raise ValueError("Enter a title and choose a lead type")
+        url = fields.pop("url")
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or any(ch.isspace() for ch in url):
+            raise ValueError("Enter a public HTTPS listing URL without credentials")
+        if fields["posted_at"] and _posted_date(fields["posted_at"]) is None:
+            raise ValueError("Enter a valid posting date or leave it blank")
+        item = Opportunity(**fields, source="manual", canonical_url=url, source_evidence_url=url)
+        identifier = opportunity_key(item)
+        existing = self.store.db.execute("SELECT 1 FROM opportunities WHERE id=?", (identifier,)).fetchone()
+        if existing:
+            return {"id": identifier, "already_exists": True}
+        result = self._save([item], "manual", {})
+        self.store.set_review_state(identifier, "saved")
+        return {"id": identifier, "already_exists": False, "filter_reasons": result["filter_reasons"]}
+
     def screening_reason(self, item, verification=None):
         """Return the current profile's rejection reason for an opportunity."""
         field = item.get if isinstance(item, dict) else lambda key, default=None: getattr(item, key, default)

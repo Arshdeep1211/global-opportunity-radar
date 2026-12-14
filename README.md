@@ -60,6 +60,8 @@ You can instead run `python -m opportunity_radar.cli ...`. The sample Munich con
 
 Scans write SQLite to `data/opportunities.sqlite3` and current scan JSON/CSV exports under `outputs/`. The database, exports and digest are created with owner-only permissions; opening an existing database tightens its file permissions. Check and restrict older exports made before this update, since they are only tightened when rewritten. CLI and dashboard scan responses show concise counts and errors; use `--full-results` on the CLI or the exports for every record. The output reports new, changed, unchanged and filtered counts for opportunity scans. Records have first/last seen timestamps, source, canonical URL, status, and opportunity type.
 
+Use **Add a job or freelance project from another site** to save a listing from Malt, LinkedIn or another source. Enter its original HTTPS link, title, and any known facts; the app does not visit the link or fabricate a posting date. The lead appears under **Saved**, even if a current screening rule excludes it from Active. Duplicate links preserve the existing record and its review state.
+
 ## Sources and configuration
 
 ### Companies

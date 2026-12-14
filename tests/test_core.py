@@ -396,6 +396,23 @@ class CoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "malformed"):
                 provider.search({})
 
+    def test_manual_lead_retains_unknown_facts_and_existing_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            radar = Radar({"database": str(Path(tmp) / "db.sqlite"), "filters": {"max_age_days": 7}})
+            data = {"title": "Data project", "opportunity_type": "freelance", "url": "https://example.org/projects/1"}
+            result = radar.add_manual_lead(data)
+            self.assertEqual(result["filter_reasons"], {"Posting date unavailable": 1})
+            row = radar.store.records()[0]
+            self.assertEqual(row["review_state"], "saved")
+            self.assertEqual(row["verification_state"], "unverified")
+            self.assertEqual(row["posted_at"], "")
+            radar.store.set_review_state(result["id"], "submitted")
+            self.assertTrue(radar.add_manual_lead({**data, "title": "Other title"})["already_exists"])
+            self.assertEqual(radar.store.records()[0]["review_state"], "submitted")
+            self.assertEqual(radar.store.records()[0]["title"], "Data project")
+            with self.assertRaisesRegex(ValueError, "HTTPS"):
+                radar.add_manual_lead({**data, "url": "javascript:alert(1)"})
+
     def test_local_verification_api_requires_session_and_updates_feed(self):
         with tempfile.TemporaryDirectory() as tmp:
             config_path = Path(tmp) / "config.json"
