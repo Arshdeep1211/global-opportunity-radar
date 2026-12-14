@@ -90,6 +90,11 @@ def handler_factory(config_path, port=8765):
         def do_GET(self):
             if not self._local_request(): return self.send_error(403)
             if self.path == "/api/session": return self.send_json({"token": session_token})
+            if self.path == "/api/profile":
+                if not hmac.compare_digest(self.headers.get("X-Radar-Token", ""), session_token):
+                    return self.send_json({"error": "Missing or invalid session token"}, 403)
+                radar = self._radar()
+                return self.send_json({"settings": radar.search_profile(), "editable": radar.config.get("deployment_mode", "local") == "local"})
             if self.path == "/api/shortlist.csv":
                 if not hmac.compare_digest(self.headers.get("X-Radar-Token", ""), session_token):
                     return self.send_json({"error": "Missing or invalid session token"}, 403)
@@ -138,7 +143,7 @@ def handler_factory(config_path, port=8765):
             self.wfile.write(content)
 
         def do_POST(self):
-            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead", "/api/project-alert", "/api/review-note"}:
+            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead", "/api/project-alert", "/api/review-note", "/api/profile"}:
                 return self.send_error(404)
             if not self._local_request(): return self.send_error(403)
             origin = self.headers.get("Origin", "")
@@ -154,6 +159,8 @@ def handler_factory(config_path, port=8765):
                     return self.send_json({"error": "Request too large"}, 413)
                 data = json.loads(self.rfile.read(length) or b"{}")
                 if not isinstance(data, dict): raise ValueError("JSON object required")
+                if self.path == "/api/profile":
+                    return self.send_json({"settings": self._radar().save_search_profile(data)})
                 if self.path == "/api/manual-lead":
                     return self.send_json(self._radar().add_manual_lead(data))
                 if self.path == "/api/project-alert":

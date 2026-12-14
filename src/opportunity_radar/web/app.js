@@ -364,6 +364,29 @@ $('scan').addEventListener('click', async () => {
   finally { button.disabled = false; }
 });
 getSession().then(refresh).catch(error => { $('status').textContent = error.message; });
+const profileFields = ['include_keywords','include_job_title_keywords','excluded_title_keywords','excluded_seniorities','exclude_keywords'];
+let profileLoaded = false;
+$('profile-panel').addEventListener('toggle', async () => {
+  if (!$('profile-panel').open || profileLoaded) return;
+  try {
+    const response = await fetch('/api/profile', {headers:{'X-Radar-Token':sessionToken}}); const result = await response.json();
+    if (!response.ok) throw Error(result.error || 'Could not load profile');
+    const form = $('search-profile'); for (const name of profileFields) form.elements[name].value = result.settings[name].join('\n');
+    form.elements.max_age_days.value = result.settings.max_age_days ?? '';
+    for (const name of ['free_application_only','require_germany_eligibility']) form.elements[name].checked = result.settings[name];
+    form.querySelector('button').disabled = !result.editable; profileLoaded = true;
+  } catch(error) { $('status').textContent=error.message; }
+});
+$('search-profile').addEventListener('submit', async event => {
+  event.preventDefault(); const form=event.currentTarget; const button=form.querySelector('button'); button.disabled=true;
+  try {
+    const settings = {}; for (const name of profileFields) settings[name]=form.elements[name].value.split('\n').map(v=>v.trim()).filter(Boolean);
+    settings.max_age_days=form.elements.max_age_days.value ? Number(form.elements.max_age_days.value) : null;
+    for (const name of ['free_application_only','require_germany_eligibility']) settings[name]=form.elements[name].checked;
+    const response=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json','X-Radar-Token':sessionToken},body:JSON.stringify(settings)}); const result=await response.json();
+    if (!response.ok) throw Error(result.error || 'Could not save profile'); await refresh(); $('status').textContent='Search profile saved. Your existing queue has been screened again.';
+  } catch(error) { $('status').textContent=error.message; } finally { button.disabled=false; }
+});
 $('manual-lead').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;

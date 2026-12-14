@@ -28,7 +28,7 @@ def _provider_error(source, exc):
 class Radar:
     """Single deterministic controller. Providers are called in configured order."""
     def __init__(self, config):
-        self.config = config
+        self.config = dict(config)
         mode = config.get("deployment_mode", "local")
         if mode not in {"local", "hosted"}:
             raise ValueError("deployment_mode must be local or hosted")
@@ -69,6 +69,41 @@ class Radar:
                 if not endpoints or any(not urlparse(value).hostname or (urlparse(value).hostname or "").lower() in public_hosts for value in endpoints) or companies.get("overpass_kind") != "controlled":
                     raise ValueError("Hosted mode requires a controlled or contracted Overpass endpoint")
         self.store = Store(config.get("database", "data/opportunities.sqlite3"))
+        if mode == "local":
+            self.config["filters"] = {**config.get("filters", {}), **self.store.local_search_profile()}
+
+    PROFILE_LISTS = ("include_keywords", "include_job_title_keywords", "excluded_title_keywords",
+                     "excluded_seniorities", "exclude_keywords")
+    PROFILE_FLAGS = ("free_application_only", "require_germany_eligibility")
+
+    def search_profile(self):
+        filters = self.config.get("filters", {})
+        return {**{key: filters.get(key, []) for key in self.PROFILE_LISTS},
+                **{key: bool(filters.get(key, False)) for key in self.PROFILE_FLAGS},
+                "max_age_days": filters.get("max_age_days")}
+
+    def save_search_profile(self, data):
+        if self.config.get("deployment_mode", "local") != "local":
+            raise ValueError("Local profile editing is disabled for hosted configurations")
+        if set(data) != {*self.PROFILE_LISTS, *self.PROFILE_FLAGS, "max_age_days"}:
+            raise ValueError("Invalid profile fields")
+        settings = {}
+        for key in self.PROFILE_LISTS:
+            values = data[key]
+            if not isinstance(values, list) or len(values) > 100 or any(not isinstance(v, str) or len(v) > 120 for v in values):
+                raise ValueError("Each keyword list accepts up to 100 short terms")
+            settings[key] = list(dict.fromkeys(v.strip() for v in values if v.strip()))
+        for key in self.PROFILE_FLAGS:
+            if not isinstance(data[key], bool):
+                raise ValueError("Invalid profile checkbox")
+            settings[key] = data[key]
+        age = data["max_age_days"]
+        if age is not None and (type(age) is not int or not 1 <= age <= 90):
+            raise ValueError("Posting age must be 1–90 days or blank")
+        settings["max_age_days"] = age
+        self.store.save_local_search_profile(settings)
+        self.config["filters"].update(settings)
+        return self.search_profile()
 
     def _company_providers(self, country):
         cfg = self.config.get("companies", {})

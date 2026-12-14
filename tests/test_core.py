@@ -1167,6 +1167,22 @@ https://www.freelance.de/search/ajax.php?action=deactivate
         osm_file = Company("A", "openstreetmap_extract", source_id="node:42")
         self.assertEqual(company_key(osm_api), company_key(osm_file))
 
+    def test_local_profile_reloads_and_screens_saved_leads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = {"database": str(Path(tmp) / "db.sqlite"), "filters": {"include_keywords": ["analyst"]}}
+            radar = Radar(config)
+            item = Opportunity("Analyst", "job", "test", "https://example.org/1")
+            self.assertIsNone(radar.screening_reason(item))
+            profile = radar.search_profile(); profile["include_keywords"] = ["developer"]
+            radar.save_search_profile(profile)
+            radar.store.db.close()
+            radar = Radar(config)
+            self.assertEqual(radar.screening_reason(item), "Outside target roles")
+            with self.assertRaisesRegex(ValueError, "Invalid profile fields"):
+                radar.save_search_profile({**profile, "database": "elsewhere"})
+            self.assertEqual(config["filters"]["include_keywords"], ["analyst"])
+            radar.store.db.close()
+
     def test_review_notes_survive_scan_and_status_change(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(Path(tmp) / "db.sqlite")

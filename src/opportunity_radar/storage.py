@@ -107,6 +107,9 @@ class Store:
           id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE,
           payload TEXT NOT NULL, updated_at TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS local_search_profile (
+          id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL
+        );
         """)
         self.db.commit()
         self._migrate_listing_keys()
@@ -169,9 +172,18 @@ class Store:
                               "DELETE FROM companies", "DELETE FROM provider_runs",
                               "DELETE FROM geocode_cache", "DELETE FROM feed_cache",
                               "DELETE FROM career_site_checks",
-                              "DELETE FROM saved_searches"):
+                              "DELETE FROM saved_searches", "DELETE FROM local_search_profile"):
                 self.db.execute(statement)
         self.db.execute("VACUUM")
+
+    def local_search_profile(self):
+        row = self.db.execute("SELECT payload FROM local_search_profile WHERE id=1").fetchone()
+        return json.loads(row["payload"]) if row else {}
+
+    def save_local_search_profile(self, settings):
+        self.db.execute("INSERT INTO local_search_profile VALUES(1,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload",
+                        (json.dumps(settings, ensure_ascii=False),))
+        self.db.commit()
 
     def saved_searches(self):
         rows = self.db.execute("SELECT id,name,payload,updated_at FROM saved_searches ORDER BY name COLLATE NOCASE").fetchall()
