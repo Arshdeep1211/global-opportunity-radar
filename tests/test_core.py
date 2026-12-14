@@ -1163,6 +1163,21 @@ https://www.freelance.de/search/ajax.php?action=deactivate
         osm_file = Company("A", "openstreetmap_extract", source_id="node:42")
         self.assertEqual(company_key(osm_api), company_key(osm_file))
 
+    def test_review_notes_survive_scan_and_status_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(Path(tmp) / "db.sqlite")
+            lead = Opportunity("Analyst", "job", "test", "https://example.org/1")
+            store.upsert_opportunity(lead)
+            key = opportunity_key(lead)
+            store.set_review_state(key, "saved")
+            store.set_review_note(key, "Check language and eligibility")
+            lead.description = "Updated listing"
+            store.upsert_opportunity(lead)
+            store.set_review_state(key, "submitted")
+            self.assertEqual(store.records()[0]["review_note"], "Check language and eligibility")
+            self.assertEqual(store.records()[0]["review_state"], "submitted")
+            store.db.close()
+
     def test_listing_query_identity_and_legacy_review_migration(self):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "db.sqlite"

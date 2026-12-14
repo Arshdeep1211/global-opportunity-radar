@@ -64,6 +64,8 @@ Use **Add a job or freelance project from another site** to save a listing from 
 
 Use **Import freelance project alert** to paste a plain-text German Freelancermap or freelance.de project recommendation email. The local parser recognizes up to 20 listings, removes tracking query strings, and imports them into Saved without storing the original email or following its links. Unknown posting dates remain unknown; check availability and application costs on the listing.
 
+In **Review details**, use **Your review notes and next action** to record fit, location or language requirements, application details and follow-up tasks. Notes are stored locally and independently of source data; scans and status changes preserve them. They do not establish verified eligibility or application cost.
+
 ## Sources and configuration
 
 For wider job coverage, set `jobs.arbeitnow_pages` to 2 or 3. The official API supports pagination of up to 300 listings per page; the default is one page and the app caps each scan at three. Results are cached for six hours per page-count setting, and every listing still passes the configured screening rules.

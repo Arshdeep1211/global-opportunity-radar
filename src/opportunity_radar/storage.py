@@ -77,7 +77,8 @@ class Store:
         CREATE INDEX IF NOT EXISTS idx_opportunity_type ON opportunities(opportunity_type);
         CREATE TABLE IF NOT EXISTS opportunity_reviews (
           opportunity_id TEXT PRIMARY KEY REFERENCES opportunities(id),
-          review_state TEXT NOT NULL DEFAULT 'new', updated_at TEXT NOT NULL
+          review_state TEXT NOT NULL DEFAULT 'new', updated_at TEXT NOT NULL,
+          review_note TEXT NOT NULL DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS opportunity_verifications (
           opportunity_id TEXT PRIMARY KEY REFERENCES opportunities(id),
@@ -109,6 +110,18 @@ class Store:
         """)
         self.db.commit()
         self._migrate_listing_keys()
+        self._migrate_review_notes()
+
+    def _migrate_review_notes(self):
+        if self.db.execute("PRAGMA user_version").fetchone()[0] >= 2:
+            return
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if self.db.execute("PRAGMA user_version").fetchone()[0] >= 2:
+                return
+            if "review_note" not in {row[1] for row in self.db.execute("PRAGMA table_info(opportunity_reviews)")}:
+                self.db.execute("ALTER TABLE opportunity_reviews ADD COLUMN review_note TEXT NOT NULL DEFAULT ''")
+            self.db.execute("PRAGMA user_version=2")
 
     def _migrate_listing_keys(self):
         if self.db.execute("PRAGMA user_version").fetchone()[0] >= 1:
@@ -280,7 +293,7 @@ class Store:
             rows = self.db.execute("SELECT id,payload,first_seen,last_seen FROM companies ORDER BY first_seen DESC").fetchall()
         else:
             rows = self.db.execute("""SELECT o.id,o.payload,o.fingerprint,o.first_seen,o.last_seen,
-                COALESCE(r.review_state,'new') AS review_state,
+                COALESCE(r.review_state,'new') AS review_state, COALESCE(r.review_note,'') AS review_note,
                 v.source_fingerprint,v.evidence_url,v.work_eligibility,
                 v.application_cost,v.posting_open,v.verified_at
                 FROM opportunities o LEFT JOIN opportunity_reviews r ON r.opportunity_id=o.id
@@ -292,6 +305,7 @@ class Store:
             item.update({"id": row["id"], "first_seen": row["first_seen"], "last_seen": row["last_seen"]})
             if kind != "company":
                 item["review_state"] = row["review_state"]
+                item["review_note"] = row["review_note"]
                 current = verification_current(row, row["fingerprint"])
                 item["verification_stale"] = bool(row["source_fingerprint"] and not current)
                 item["verification_stale_reason"] = ("source_changed" if row["source_fingerprint"] != row["fingerprint"]
@@ -352,6 +366,17 @@ class Store:
           VALUES(?,?,?) ON CONFLICT(opportunity_id) DO UPDATE SET
           review_state=excluded.review_state,updated_at=excluded.updated_at""",
           (opportunity_id, state, now()))
+        self.db.commit()
+
+    def set_review_note(self, opportunity_id, note):
+        if not isinstance(note, str) or len(note) > 4000:
+            raise ValueError("Review note must be at most 4,000 characters")
+        if not self.db.execute("SELECT 1 FROM opportunities WHERE id=?", (opportunity_id,)).fetchone():
+            raise ValueError("Opportunity not found")
+        self.db.execute("""INSERT INTO opportunity_reviews(opportunity_id,review_note,updated_at)
+          VALUES(?,?,?) ON CONFLICT(opportunity_id) DO UPDATE SET
+          review_note=excluded.review_note,updated_at=excluded.updated_at""",
+          (opportunity_id, note.strip(), now()))
         self.db.commit()
 
     def record_provider_run(self, channel, source, status, count=0, error=""):

@@ -54,7 +54,7 @@ def source_fingerprint(item):
     data = item.to_dict() if hasattr(item, "to_dict") else dict(item)
     data = dict(data)
     for key in ("score", "status", "id", "first_seen", "last_seen", "review_state",
-                "screening_state", "screening_reason", "verification", "verification_state",
+                "screening_state", "screening_reason", "review_note", "verification", "verification_state",
                 "verification_stale", "verification_stale_reason"):
         data.pop(key, None)
     metadata = data.get("metadata")

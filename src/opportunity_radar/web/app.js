@@ -208,6 +208,21 @@ function render() {
       }
       detailBody.append(verification);
     }
+    if (item.kind !== 'company') {
+      const notes = document.createElement('div'); notes.className = 'review-notes';
+      const label = document.createElement('label'); label.textContent = 'Your review notes and next action';
+      const input = document.createElement('textarea'); input.rows = 3; input.maxLength = 4000; input.value = item.review_note || ''; label.append(input); notes.append(label);
+      const save = document.createElement('button'); save.type='button'; save.textContent='Save notes'; notes.append(save);
+      save.addEventListener('click', async () => {
+        save.disabled = true;
+        try {
+          const response = await fetch('/api/review-note', {method:'POST',headers:{'Content-Type':'application/json','X-Radar-Token':sessionToken},body:JSON.stringify({id:item.id,note:input.value})});
+          const result=await response.json(); if (!response.ok) throw Error(result.error || 'Could not save notes');
+          item.review_note=input.value.trim(); $('status').textContent='Review notes saved.';
+        } catch(error) { $('status').textContent=error.message; } finally { save.disabled=false; }
+      });
+      detailBody.append(notes);
+    }
     detail.append(detailBody); row.append(detail);
     if (item.kind !== 'company') {
       const actions = document.createElement('div'); actions.className = 'review-actions';

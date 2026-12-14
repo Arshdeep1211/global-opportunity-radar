@@ -138,7 +138,7 @@ def handler_factory(config_path, port=8765):
             self.wfile.write(content)
 
         def do_POST(self):
-            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead", "/api/project-alert"}:
+            if self.path not in {"/api/scan", "/api/review", "/api/verify", "/api/searches", "/api/manual-lead", "/api/project-alert", "/api/review-note"}:
                 return self.send_error(404)
             if not self._local_request(): return self.send_error(403)
             origin = self.headers.get("Origin", "")
@@ -170,6 +170,12 @@ def handler_factory(config_path, port=8765):
                     radar = self._radar()
                     radar.store.set_review_state(identifier, data.get("state"))
                     return self.send_json({"id": identifier, "review_state": data["state"]})
+                if self.path == "/api/review-note":
+                    identifier = data.get("id", "")
+                    if not isinstance(identifier, str) or len(identifier) > 2048:
+                        raise ValueError("Invalid opportunity ID")
+                    self._radar().store.set_review_note(identifier, data.get("note"))
+                    return self.send_json({"id": identifier, "updated": True})
                 if self.path == "/api/verify":
                     identifier = data.get("id", "")
                     if not isinstance(identifier, str) or len(identifier) > 2048:
