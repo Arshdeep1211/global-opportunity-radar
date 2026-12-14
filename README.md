@@ -2,7 +2,7 @@
 
 Security scope and open release gates are documented in [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY_AUDIT.md](SECURITY_AUDIT.md) and [ROADMAP.md](ROADMAP.md).
 
-License: MIT. Public release preparation and remaining security work are tracked in [ROADMAP.md](ROADMAP.md), [SECURITY_AUDIT.md](SECURITY_AUDIT.md), [DATA_SOURCES.md](DATA_SOURCES.md), and [ARCHITECTURE.md](ARCHITECTURE.md). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting a vulnerability.
+License: MIT. The [public source repository](https://github.com/Arshdeep1211/global-opportunity-radar) is for local use and contributions; hosted deployment is not approved. Remaining security and source-rights work is tracked in [ROADMAP.md](ROADMAP.md), [SECURITY_AUDIT.md](SECURITY_AUDIT.md), [DATA_SOURCES.md](DATA_SOURCES.md), and [ARCHITECTURE.md](ARCHITECTURE.md). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting a vulnerability.
 
 A local, deterministic opportunity scanner for companies, jobs, freelance leads, client signals, and public tenders. A single Python controller routes provider calls in configured order. Providers return normalized records; code performs radius checks, deduplication, hard filtering, change detection, optional keyword scoring, and persistence. No autonomous agents or API keys are required for the basic CLI.
 

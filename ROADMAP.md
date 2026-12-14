@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-The local CLI and dashboard run company, job, freelance and tender scans. SQLite stores records and change history. Providers vary in completeness; some are placeholders or require credentials. This is a prototype, not a public security release or an exhaustive search service.
+The public source release includes a local CLI and dashboard for company, job, freelance and tender scans. SQLite stores records and change history. Providers vary in completeness; some are placeholders or require credentials. This is a local-use product, not a security-certified hosted service or an exhaustive search service.
 
 ## Release 1: trustworthy local search
 
