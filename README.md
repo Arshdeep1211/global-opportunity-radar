@@ -66,6 +66,8 @@ Use **Import freelance project alert** to paste a plain-text German Freelancerma
 
 ## Sources and configuration
 
+For wider job coverage, set `jobs.arbeitnow_pages` to 2 or 3. The official API supports pagination of up to 300 listings per page; the default is one page and the app caps each scan at three. Results are cached for six hours per page-count setting, and every listing still passes the configured screening rules.
+
 ### Companies
 
 The Munich sample uses a local OSM regional extract. Download it once with `python scripts/update_osm_extract.py`, then company scans run without Overpass. All returned points are filtered against the exact Haversine radius and deduplicated before saving. This is not an exhaustive legal-entity census. The Google Maps scraper integration was removed because its data rights are unsuitable for the intended public release.

@@ -244,10 +244,12 @@ class Radar:
                 continue
             elif name in {"remotive", "arbeitnow"}:
                 try:
-                    cached = self.store.get_feed_cache(name, max_age_hours=6)
+                    settings = {"pages": max(1, min(int(cfg.get("arbeitnow_pages", 1)), 3))} if name == "arbeitnow" else {}
+                    cache_key = name + ":pages=" + str(settings["pages"]) if settings else name
+                    cached = self.store.get_feed_cache(cache_key, max_age_hours=6)
                     if cached is None:
-                        found = (RemotiveProvider() if name == "remotive" else ArbeitnowProvider()).search({})
-                        self.store.put_feed_cache(name, [item.to_dict() for item in found])
+                        found = (RemotiveProvider() if name == "remotive" else ArbeitnowProvider()).search(settings)
+                        self.store.put_feed_cache(cache_key, [item.to_dict() for item in found])
                     else:
                         from .models import Opportunity
                         found = [Opportunity(**item) for item in cached]

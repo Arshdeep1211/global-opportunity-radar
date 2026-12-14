@@ -194,12 +194,22 @@ class ArbeitnowProvider(OpportunityProvider):
     name = "arbeitnow"
     endpoint = "https://www.arbeitnow.com/api/job-board-api?page=1"
 
+    def _pages(self, count):
+        for page in range(1, count + 1):
+            url = self.endpoint.rsplit("=", 1)[0] + "=" + str(page)
+            request = urllib.request.Request(url, headers={
+                "User-Agent": "GlobalOpportunityRadar/0.1", "Accept": "application/json"})
+            data = fetch_json(request, timeout=25, max_bytes=5_000_000, allowed_domains={"arbeitnow.com"})
+            rows = _object_rows(data, "data")[:300]
+            yield from rows
+            # Construct the next URL ourselves; never follow arbitrary feed URLs.
+            if not rows or not _object_field(data, "links").get("next"):
+                break
+
     def search(self, query):
-        request = urllib.request.Request(self.endpoint, headers={
-            "User-Agent": "GlobalOpportunityRadar/0.1", "Accept": "application/json"})
-        data = fetch_json(request, timeout=25, max_bytes=5_000_000, allowed_domains={"arbeitnow.com"})
+        count = max(1, min(int(query.get("pages", 1)), 3))
         result = []
-        for row in _object_rows(data, "data")[:300]:
+        for row in self._pages(count):
             link = row.get("url", "")
             parsed = urlparse(link)
             if parsed.scheme != "https" or parsed.hostname not in {

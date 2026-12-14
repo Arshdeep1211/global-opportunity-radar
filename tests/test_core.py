@@ -686,6 +686,15 @@ https://www.freelance.de/search/ajax.php?action=deactivate
             with self.assertRaisesRegex(ValueError, "invalid elements"):
                 OverpassProvider().search({"latitude": 48.13, "longitude": 11.57, "radius_km": 5})
 
+    def test_arbeitnow_pagination_is_bounded_and_keeps_official_endpoint(self):
+        row = {"title": "Business Analyst", "url": "https://www.arbeitnow.com/jobs/acme/1"}
+        pages = [{"data": [row], "links": {"next": "https://other.example/redirect"}},
+                 {"data": [{**row, "url": "https://www.arbeitnow.com/jobs/acme/2"}], "links": {"next": None}}]
+        with patch("opportunity_radar.providers.jobs.fetch_json", side_effect=pages) as fetch:
+            self.assertEqual(len(ArbeitnowProvider().search({"pages": 3})), 2)
+            self.assertEqual([call.args[0].full_url for call in fetch.call_args_list], [
+                "https://www.arbeitnow.com/api/job-board-api?page=1", "https://www.arbeitnow.com/api/job-board-api?page=2"])
+
     def test_arbeitnow_source_preserves_link_and_does_not_infer_eligibility(self):
         feed = {"data": [{"title": "Business Analyst", "url": "https://www.arbeitnow.com/jobs/acme/ba",
                  "company_name": "Acme", "description": "<p>Requirements</p>", "created_at": 1795219200,
