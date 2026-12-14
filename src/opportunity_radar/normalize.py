@@ -1,7 +1,7 @@
 import hashlib
 import json
 import re
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 
 def canonicalize_url(url):
@@ -37,6 +37,14 @@ def company_key(company):
 def opportunity_key(item):
     canonical = canonicalize_url(item.canonical_url)
     if canonical:
+        # Some listing endpoints carry their identity in the query, rather than
+        # the path. Retain only known identifiers, never tracking/auth values.
+        query = urlsplit(item.canonical_url).query
+        identity_keys = {"id", "jobid", "job_id", "postingid", "posting_id", "projectid", "project_id", "jk", "jl"}
+        identifiers = sorted((key.casefold(), value) for key, value in parse_qsl(query)
+            if key.casefold() in identity_keys and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value))
+        if identifiers:
+            canonical += "?" + urlencode(identifiers)
         return canonical
     return stable_id(item.source, item.title, item.company, item.location)
 

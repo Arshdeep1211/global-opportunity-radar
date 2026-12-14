@@ -1154,6 +1154,29 @@ https://www.freelance.de/search/ajax.php?action=deactivate
         osm_file = Company("A", "openstreetmap_extract", source_id="node:42")
         self.assertEqual(company_key(osm_api), company_key(osm_file))
 
+    def test_listing_query_identity_and_legacy_review_migration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / "db.sqlite"
+            store = Store(db)
+            first = Opportunity("First", "freelance", "test", "https://news.ycombinator.com/item?id=123&utm_source=mail")
+            second = Opportunity("Second", "freelance", "test", "https://news.ycombinator.com/item?id=456")
+            self.assertNotEqual(opportunity_key(first), opportunity_key(second))
+            self.assertEqual(opportunity_key(first), "https://news.ycombinator.com/item?id=123")
+            store.upsert_opportunity(first)
+            identifier = opportunity_key(first)
+            store.set_review_state(identifier, "saved")
+            legacy = canonicalize_url(first.canonical_url)
+            store.db.execute("UPDATE opportunities SET id=? WHERE id=?", (legacy, identifier))
+            store.db.execute("UPDATE opportunity_reviews SET opportunity_id=? WHERE opportunity_id=?", (legacy, identifier))
+            store.db.execute("PRAGMA user_version=0")
+            store.db.commit(); store.db.close()
+            store = Store(db)
+            self.assertEqual(store.records()[0]["id"], identifier)
+            self.assertEqual(store.records()[0]["review_state"], "saved")
+            self.assertEqual(store.upsert_opportunity(second), "new")
+            self.assertEqual(len(store.records()), 2)
+            store.db.close()
+
     def test_country_provider_routing(self):
         radar = Radar.__new__(Radar)
         radar.config = {"companies": {"providers": ["openstreetmap_overpass"]}}

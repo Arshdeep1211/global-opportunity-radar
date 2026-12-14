@@ -6,6 +6,7 @@ import sqlite3
 import stat
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import urlsplit
 
 from .normalize import company_key, opportunity_key, source_fingerprint
@@ -107,6 +108,27 @@ class Store:
         );
         """)
         self.db.commit()
+        self._migrate_listing_keys()
+
+    def _migrate_listing_keys(self):
+        if self.db.execute("PRAGMA user_version").fetchone()[0] >= 1:
+            return
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if self.db.execute("PRAGMA user_version").fetchone()[0] >= 1:
+                return
+            rows = self.db.execute("SELECT id,canonical_url FROM opportunities WHERE instr(canonical_url,'?') > 0").fetchall()
+            for row in rows:
+                try:
+                    identifier = opportunity_key(SimpleNamespace(canonical_url=row["canonical_url"]))
+                except ValueError:
+                    continue
+                if identifier == row["id"] or self.db.execute("SELECT 1 FROM opportunities WHERE id=?", (identifier,)).fetchone():
+                    continue
+                self.db.execute("UPDATE opportunities SET id=? WHERE id=?", (identifier, row["id"]))
+                self.db.execute("UPDATE opportunity_reviews SET opportunity_id=? WHERE opportunity_id=?", (identifier, row["id"]))
+                self.db.execute("UPDATE opportunity_verifications SET opportunity_id=? WHERE opportunity_id=?", (identifier, row["id"]))
+            self.db.execute("PRAGMA user_version=1")
 
     def backup(self, path):
         """Create a private SQLite snapshot without overwriting an existing file."""
