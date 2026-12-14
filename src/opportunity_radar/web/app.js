@@ -42,8 +42,12 @@ function render() {
   const verificationFilter = $('verification-filter').value;
   const review = $('review-filter').value;
   const query = $('search').value.trim().toLocaleLowerCase();
+  const locationQuery = $('location-filter').value.trim().toLocaleLowerCase();
+  const locationAliases = {munich: ['munich', 'münchen', 'muenchen'], 'münchen': ['munich', 'münchen', 'muenchen'], germany: ['germany', 'deutschland'], deutschland: ['germany', 'deutschland']};
+  const locationTerms = Object.prototype.hasOwnProperty.call(locationAliases, locationQuery) ? locationAliases[locationQuery] : [locationQuery];
+  const active = item => item.screening_state !== 'excluded' && !['submitted','blocked','dismissed'].includes(item.review_state);
   $('company-count').textContent = data.companies.filter(item => item.screening_state !== 'excluded').length;
-  $('opportunity-count').textContent = data.opportunities.filter(item => item.screening_state !== 'excluded' && item.review_state !== 'dismissed').length;
+  $('opportunity-count').textContent = data.opportunities.filter(active).length;
   const attempts = data.providers.map(item => Date.parse(item.last_attempt || '')).filter(Number.isFinite);
   $('last-scan').textContent = attempts.length ? new Date(Math.max(...attempts)).toLocaleString() : '—';
   const companies = data.companies.map(item => ({...item, kind: 'company'}));
@@ -52,10 +56,12 @@ function render() {
     if (type !== 'all' && type !== 'opportunities' && (item.kind || item.opportunity_type) !== type) return false;
     if (verificationFilter !== 'all' && (item.kind === 'company' || item.verification_state !== verificationFilter)) return false;
     if (item.kind !== 'company') {
-      if (review === 'active' && (item.review_state === 'dismissed' || item.screening_state === 'excluded')) return false;
+      if (review === 'active' && !active(item)) return false;
       if (review !== 'all' && review !== 'active' && item.review_state !== review) return false;
     } else if (review !== 'active' && review !== 'all') return false;
     else if (review === 'active' && item.screening_state === 'excluded') return false;
+    const location = [item.location, item.address, displayCountry(item.country)].filter(Boolean).join(' ').toLocaleLowerCase();
+    if (locationQuery && !locationTerms.some(term => location.includes(term))) return false;
     const haystack = [item.title, item.name, item.company, item.location, item.address, item.description].filter(Boolean).join(' ').toLocaleLowerCase();
     return haystack.includes(query);
   }), $('sort').value);
@@ -64,7 +70,7 @@ function render() {
   if (!items.length) {
     const empty = document.createElement('p');
     empty.className = 'empty';
-    empty.textContent = query ? 'No matching records. Try a broader search or clear the search box.'
+    empty.textContent = query || locationQuery ? 'No matching records. Try a broader search or clear the filters.'
       : verificationFilter === 'verified' ? 'No leads have a current source check with open, eligible and free application facts.'
       : verificationFilter === 'unverified' ? 'No leads need a source check under these filters.'
       : review === 'active' && (data.opportunities.length || data.companies.length)
@@ -337,7 +343,7 @@ $('download-shortlist').addEventListener('click', async () => {
     $('status').textContent = 'Shortlist downloaded. It includes saved and proposed leads that pass the current filters.';
   } catch (error) { $('status').textContent = error.message; }
 });
-for (const id of ['filter', 'verification-filter', 'review-filter', 'sort', 'search']) $(id).addEventListener(id === 'search' ? 'input' : 'change', () => { visibleCount = 100; render(); });
+for (const id of ['filter', 'verification-filter', 'review-filter', 'sort', 'search', 'location-filter']) $(id).addEventListener(id === 'search' || id === 'location-filter' ? 'input' : 'change', () => { visibleCount = 100; render(); });
 $('scan').addEventListener('click', async () => {
   const button = $('scan'); button.disabled = true;
   $('status').textContent = 'Scanning sources… this can take several minutes.';
@@ -366,7 +372,7 @@ $('manual-lead').addEventListener('submit', async event => {
     const response = await fetch('/api/manual-lead', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Radar-Token': sessionToken}, body: JSON.stringify(Object.fromEntries(new FormData(form)))});
     const result = await response.json();
     if (!response.ok) throw Error(result.error || 'Could not save lead');
-    form.reset(); $('filter').value = 'opportunities'; $('review-filter').value = result.already_exists ? 'all' : 'saved'; $('verification-filter').value = 'all'; $('search').value = '';
+    form.reset(); $('filter').value = 'opportunities'; $('review-filter').value = result.already_exists ? 'all' : 'saved'; $('verification-filter').value = 'all'; $('search').value = ''; $('location-filter').value = '';
     await refresh();
     $('status').textContent = result.already_exists ? 'This link is already in your records. Existing review history was retained.' : `Lead saved.${Object.keys(result.filter_reasons).length ? ' Needs review: ' + Object.keys(result.filter_reasons).join(', ') + '.' : ''}`;
   } catch (error) { $('status').textContent = error.message; }
@@ -377,7 +383,7 @@ $('project-alert').addEventListener('submit', async event => {
   try {
     const response = await fetch('/api/project-alert', {method:'POST', headers:{'Content-Type':'application/json','X-Radar-Token':sessionToken}, body:JSON.stringify(Object.fromEntries(new FormData(form)))});
     const result = await response.json(); if (!response.ok) throw Error(result.error || 'Could not import projects');
-    form.reset(); $('filter').value='freelance'; $('review-filter').value='saved'; $('verification-filter').value='all'; $('search').value='';
+    form.reset(); $('filter').value='freelance'; $('review-filter').value='saved'; $('verification-filter').value='all'; $('search').value=''; $('location-filter').value='';
     await refresh(); $('status').textContent=`Imported ${result.saved} projects; ${result.duplicates} already saved. Check the listing for availability and costs.`;
   } catch(error) { $('status').textContent=error.message; } finally { button.disabled=false; }
 });

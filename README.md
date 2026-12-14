@@ -66,6 +66,8 @@ Use **Import freelance project alert** to paste a plain-text German Freelancerma
 
 In **Review details**, use **Your review notes and next action** to record fit, location or language requirements, application details and follow-up tasks. Notes are stored locally and independently of source data; scans and status changes preserve them. They do not establish verified eligibility or application cost.
 
+Use the review queue's city or country filter to narrow saved job and freelance listings by source-reported location. This is independent of the company scan radius; a location match does not establish remote or work eligibility. Active hides submitted, blocked and dismissed records; they remain accessible through their individual review states or All states. The digest also excludes these actioned or blocked leads.
+
 ## Sources and configuration
 
 For wider job coverage, set `jobs.arbeitnow_pages` to 2 or 3. The official API supports pagination of up to 300 listings per page; the default is one page and the app caps each scan at three. Results are cached for six hours per page-count setting, and every listing still passes the configured screening rules.

@@ -729,6 +729,8 @@ https://www.freelance.de/search/ajax.php?action=deactivate
         base = {"title": "Useful <role>", "source": "feed", "canonical_url": "https://example.org/job/1",
                 "first_seen": "2026-11-20T00:00:00+00:00", "review_state": "saved"}
         rows = [base, dict(base, title="Dismissed", review_state="dismissed"),
+                dict(base, title="Submitted lead", review_state="submitted"),
+                dict(base, title="Blocked lead", review_state="blocked"),
                 dict(base, title="Filtered", reject=True),
                 dict(base, title="Old", first_seen="2026-10-01T00:00:00+00:00", review_state="new")]
         result = build_digest(rows, [{"channel": "jobs", "source": "feed", "status": "error", "error": "Timeout"}],
@@ -736,6 +738,8 @@ https://www.freelance.de/search/ajax.php?action=deactivate
         self.assertIn("New screening-pass leads in the last 7 days: 1", result)
         self.assertIn("**Useful &lt;role&gt;**", result)
         self.assertNotIn("Dismissed", result)
+        self.assertNotIn("Submitted lead", result)
+        self.assertNotIn("Blocked lead", result)
         self.assertNotIn("Filtered", result)
         self.assertIn("Sources needing attention: 1", result)
 

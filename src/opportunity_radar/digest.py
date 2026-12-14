@@ -37,7 +37,7 @@ def build_digest(records, provider_runs, screening_reason, days=7, now=None):
         raise ValueError("days must be between 1 and 90")
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=days)
-    eligible = [item for item in records if item.get("review_state") != "dismissed" and screening_reason(item) is None]
+    eligible = [item for item in records if item.get("review_state") not in {"dismissed", "blocked", "submitted"} and screening_reason(item) is None]
     recent = [item for item in eligible if (seen := _date(item.get("first_seen"))) and cutoff <= seen <= now]
     saved = [item for item in eligible if item.get("review_state") in {"saved", "proposed"}]
     failures = [run for run in provider_runs if run.get("status") in {"error", "rate_limited"}]
