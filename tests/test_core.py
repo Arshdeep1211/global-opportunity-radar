@@ -743,6 +743,21 @@ class CoreTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "symlink"):
                     list(release_files())
 
+    def test_release_hash_is_independent_of_checkout_name(self):
+        release = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "build_release.py"))
+        build = release["build"]
+        with tempfile.TemporaryDirectory() as tmp:
+            hashes = []
+            for name in ("original", "renamed-checkout"):
+                root = Path(tmp) / name
+                for filename in release["FILES"]:
+                    path = root / filename
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text("same source", encoding="utf-8")
+                with patch.dict(build.__globals__, {"ROOT": root}):
+                    hashes.append(build(Path(tmp) / (name + ".zip")))
+            self.assertEqual(hashes[0], hashes[1])
+
     def test_release_manifest_detects_tracked_omissions(self):
         release = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts" / "build_release.py"))
         verify = release["verify_tracked_files"]

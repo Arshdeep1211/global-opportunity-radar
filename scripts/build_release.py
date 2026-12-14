@@ -61,7 +61,7 @@ def build(output):
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", ZIP_DEFLATED, compresslevel=9) as archive:
         for path in release_files():
-            relative = Path(ROOT.name) / path.relative_to(ROOT)
+            relative = Path("global-opportunity-radar") / path.relative_to(ROOT)
             info = ZipInfo(str(relative), date_time=(1980, 1, 1, 0, 0, 0))
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o644 << 16
