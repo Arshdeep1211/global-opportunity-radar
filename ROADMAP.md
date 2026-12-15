@@ -4,6 +4,10 @@
 
 The public source release includes a local CLI and dashboard for company, job, freelance and tender scans. SQLite stores records and change history. Providers vary in completeness; some are placeholders or require credentials. This is a local-use product, not a security-certified hosted service or an exhaustive search service.
 
+### Local release verification — 15 December 2026
+
+A fresh clone of public commit `9f1068c85bc25f218f644876a64a277903047a09` installed in an isolated Python 3.11 environment and passed 92 tests (one optional OSM test skipped in the core-only install). The documented synthetic scan found two companies and one matching freelance opportunity. An isolated local HTTP acceptance run exercised scan, profile rescreening, review state and notes persistence, manual lead insertion/deduplication, and rejection of an unauthorized mutation. The release archive SHA-256 matched the local download. This establishes the tested local workflow; an independent new-user usability trial and the hosted prerequisites below are not established. The hosted phase is deferred for personal use.
+
 ## Release 1: trustworthy local search
 
 - Replace keyword-only matching with structured fields: work type, seniority, country, remote eligibility, language, posting date, deadline, rate, application cost and source confidence.
