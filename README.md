@@ -70,6 +70,8 @@ Use the review queue's city or country filter to narrow saved job and freelance 
 
 **Edit your search profile** changes the local keyword and title lists, exclusions, posting-age limit and eligibility/cost switches. Overrides are stored in the configured SQLite database and apply to the dashboard and CLI. Other configuration fields, source credentials and network endpoints are not editable through the panel. Clearing the database also clears overrides.
 
+The keyword fit view explains which configured ranking terms matched a listing and how many ranking terms were considered. The score is a deterministic fraction of those terms, not a probability of getting hired. Filtered leads are not ranked; the dashboard recomputes the score for currently eligible records.
+
 ## Sources and configuration
 
 For wider job coverage, set `jobs.arbeitnow_pages` to 2 or 3. The official API supports pagination of up to 300 listings per page; the default is one page and the app caps each scan at three. Results are cached for six hours per page-count setting, and every listing still passes the configured screening rules.

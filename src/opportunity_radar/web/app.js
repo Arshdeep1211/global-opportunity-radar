@@ -165,7 +165,10 @@ function render() {
     addFact('Search center country', displayCountry(item.metadata?.search_center_country));
     addFact('Eligibility', effectiveEligibility);
     addFact('Application cost', effectiveCost);
-    addFact('Fit score', item.score);
+    if (item.fit_term_count) {
+      addFact('Keyword fit', `${item.fit_terms.length} of ${item.fit_term_count} configured ranking terms`);
+      addFact('Matched ranking terms', item.fit_terms.join(', ') || 'None');
+    }
     addFact('Source checked', item.verification?.verified_at);
     addFact('Checked eligibility', item.verification?.work_eligibility);
     addFact('Checked application cost', item.verification?.application_cost);

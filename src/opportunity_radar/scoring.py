@@ -15,8 +15,12 @@ class AIScorer(Scorer):
 
 class KeywordScorer(Scorer):
     def __init__(self, keywords):
-        self.keywords = [word.casefold() for word in keywords]
+        self.keywords = list(dict.fromkeys(word.strip().casefold() for word in keywords if word.strip()))
+
+    def matched_keywords(self, opportunity):
+        field = opportunity.get if isinstance(opportunity, dict) else lambda key, default="": getattr(opportunity, key, default)
+        text = f"{field('title', '')} {field('description', '')}".casefold()
+        return [word for word in self.keywords if word in text]
 
     def score(self, opportunity):
-        text = f"{opportunity.title} {opportunity.description}".casefold()
-        return round(sum(word in text for word in self.keywords) / max(1, len(self.keywords)), 3)
+        return round(len(self.matched_keywords(opportunity)) / max(1, len(self.keywords)), 3)

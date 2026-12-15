@@ -14,6 +14,7 @@ from pathlib import Path
 from .cli import load_config, scan_summary
 from .controller import Radar
 from .shortlist import shortlist_csv
+from .scoring import KeywordScorer
 
 ASSETS = Path(__file__).resolve().parent / "web"
 
@@ -118,11 +119,20 @@ def handler_factory(config_path, port=8765):
                     reason = radar.company_screening_reason(company)
                     company["screening_state"] = "excluded" if reason else "eligible"
                     company["screening_reason"] = reason or ""
+                scoring = radar.config.get("scoring", {})
+                scorer = KeywordScorer(scoring.get("keywords", [])) if scoring.get("mode") == "keyword" else None
                 for item in opportunities:
                     reason = radar.screening_reason(item)
                     item["screening_state"] = "excluded" if reason else "eligible" if item.get(
                         "verification_state") == "verified" else "needs_review"
                     item["screening_reason"] = reason or ""
+                    item["score"] = None
+                    item["fit_terms"] = []
+                    item["fit_term_count"] = 0
+                    if not reason and scorer:
+                        item["fit_terms"] = scorer.matched_keywords(item)
+                        item["fit_term_count"] = len(scorer.keywords)
+                        item["score"] = scorer.score(item)
                 return self.send_json({"companies": companies,
                                        "opportunities": opportunities,
                                        "providers": current_provider_runs(radar.config, provider_runs),

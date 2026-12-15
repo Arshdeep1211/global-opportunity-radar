@@ -1335,6 +1335,13 @@ https://www.freelance.de/search/ajax.php?action=deactivate
             self.assertEqual(result["companies"][0]["metadata"]["unrecognized_source_country"], "D")
             self.assertEqual(result["companies"][0]["metadata"]["search_center_country"], "DE")
 
+    def test_keyword_score_explains_matched_terms_without_duplicates(self):
+        from opportunity_radar.scoring import KeywordScorer
+        scorer = KeywordScorer(["AI", "Business analysis", "ai", " "])
+        lead = {"title": "AI project", "description": "Help automate workflows"}
+        self.assertEqual(scorer.matched_keywords(lead), ["ai"])
+        self.assertEqual(scorer.score(lead), 0.5)
+
     def test_hard_filter_happens_before_keyword_score(self):
         with tempfile.TemporaryDirectory() as tmp:
             radar = Radar({"database": str(Path(tmp) / "db.sqlite"),
