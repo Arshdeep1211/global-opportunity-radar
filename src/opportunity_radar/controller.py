@@ -73,7 +73,8 @@ class Radar:
             self.config["filters"] = {**config.get("filters", {}), **self.store.local_search_profile()}
 
     PROFILE_LISTS = ("include_keywords", "include_job_title_keywords", "excluded_title_keywords",
-                     "excluded_seniorities", "exclude_keywords")
+                     "excluded_seniorities", "exclude_keywords", "include_tender_title_keywords",
+                     "excluded_tender_title_keywords")
     PROFILE_FLAGS = ("free_application_only", "require_germany_eligibility")
 
     def search_profile(self):
@@ -509,6 +510,13 @@ class Radar:
         if field("opportunity_type") == "job" and title_terms:
             if not any(term.casefold() in title for term in title_terms):
                 return "Outside target job titles"
+        if field("opportunity_type") == "tender":
+            excluded_tender = [str(term).strip().casefold() for term in hard.get("excluded_tender_title_keywords", []) if str(term).strip()]
+            included_tender = [str(term).strip().casefold() for term in hard.get("include_tender_title_keywords", []) if str(term).strip()]
+            if any(term in title for term in excluded_tender):
+                return "Excluded tender title"
+            if included_tender and not any(term in title for term in included_tender):
+                return "Outside target tender titles"
         if hard.get("max_age_days") is not None:
             posted = _posted_date(field("posted_at", ""))
             if posted is None: return "Posting date unavailable"

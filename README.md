@@ -68,7 +68,7 @@ In **Review details**, use **Your review notes and next action** to record fit, 
 
 Use the review queue's city or country filter to narrow saved job and freelance listings by source-reported location. This is independent of the company scan radius; a location match does not establish remote or work eligibility. Active hides submitted, blocked and dismissed records; they remain accessible through their individual review states or All states. The digest also excludes these actioned or blocked leads.
 
-**Edit your search profile** changes the local keyword and title lists, exclusions, posting-age limit and eligibility/cost switches. Overrides are stored in the configured SQLite database and apply to the dashboard and CLI. Other configuration fields, source credentials and network endpoints are not editable through the panel. Clearing the database also clears overrides.
+**Edit your search profile** changes the local keyword and title lists, exclusions, posting-age limit and eligibility/cost switches. Tender-specific include/exclude title lists let you narrow procurement results without affecting jobs or freelance projects. Overrides are stored in the configured SQLite database and apply to the dashboard and CLI. Other configuration fields, source credentials and network endpoints are not editable through the panel. Clearing the database also clears overrides.
 
 The keyword fit view explains which configured ranking terms matched a listing and how many ranking terms were considered. The score is a deterministic fraction of those terms, not a probability of getting hired. Filtered leads are not ranked; the dashboard recomputes the score for currently eligible records.
 

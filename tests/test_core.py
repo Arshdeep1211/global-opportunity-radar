@@ -1167,6 +1167,16 @@ https://www.freelance.de/search/ajax.php?action=deactivate
         osm_file = Company("A", "openstreetmap_extract", source_id="node:42")
         self.assertEqual(company_key(osm_api), company_key(osm_file))
 
+    def test_tender_title_filters_do_not_affect_job_or_freelance(self):
+        radar = Radar.__new__(Radar)
+        radar.config = {"filters": {"include_tender_title_keywords": ["digital transformation", "project coordination"],
+                                     "excluded_tender_title_keywords": ["construction"]}}
+        for kind in ("job", "freelance"):
+            self.assertIsNone(radar.screening_reason(Opportunity("Construction Analyst", kind, "test", "https://example.org/1")))
+        self.assertEqual(radar.screening_reason(Opportunity("Construction project coordination", "tender", "test", "https://example.org/2")), "Excluded tender title")
+        self.assertEqual(radar.screening_reason(Opportunity("Office furniture", "tender", "test", "https://example.org/3")), "Outside target tender titles")
+        self.assertIsNone(radar.screening_reason(Opportunity("Digital transformation services", "tender", "test", "https://example.org/4")))
+
     def test_local_profile_reloads_and_screens_saved_leads(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = {"database": str(Path(tmp) / "db.sqlite"), "filters": {"include_keywords": ["analyst"]}}

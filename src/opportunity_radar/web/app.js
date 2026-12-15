@@ -367,7 +367,7 @@ $('scan').addEventListener('click', async () => {
   finally { button.disabled = false; }
 });
 getSession().then(refresh).catch(error => { $('status').textContent = error.message; });
-const profileFields = ['include_keywords','include_job_title_keywords','excluded_title_keywords','excluded_seniorities','exclude_keywords'];
+const profileFields = ['include_keywords','include_job_title_keywords','excluded_title_keywords','excluded_seniorities','exclude_keywords','include_tender_title_keywords','excluded_tender_title_keywords'];
 let profileLoaded = false;
 $('profile-panel').addEventListener('toggle', async () => {
   if (!$('profile-panel').open || profileLoaded) return;
