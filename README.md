@@ -1,14 +1,14 @@
 # Global Opportunity Radar
 
-Security scope and open release gates are documented in [THREAT_MODEL.md](THREAT_MODEL.md), [SECURITY_AUDIT.md](SECURITY_AUDIT.md) and [ROADMAP.md](ROADMAP.md).
+Find and review companies, jobs, freelance leads and public tenders in one local dashboard. The scanner records each source, filters results against your criteria and shows what changed since the previous scan.
 
-License: MIT. The [public source repository](https://github.com/Arshdeep1211/global-opportunity-radar) is for local use and contributions; hosted deployment is not approved. Remaining security and source-rights work is tracked in [ROADMAP.md](ROADMAP.md), [SECURITY_AUDIT.md](SECURITY_AUDIT.md), [DATA_SOURCES.md](DATA_SOURCES.md), and [ARCHITECTURE.md](ARCHITECTURE.md). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting a vulnerability.
+**[Try the two-minute offline demo](docs/DEMO.md)** · **[View the dashboard screenshot](docs/screenshots/demo-dashboard.png)**
 
-A local, deterministic opportunity scanner for companies, jobs, freelance leads, client signals, and public tenders. A single Python controller routes provider calls in configured order. Providers return normalized records; code performs radius checks, deduplication, hard filtering, change detection, optional keyword scoring, and persistence. No autonomous agents or API keys are required for the basic CLI.
+The demo uses invented sample records. Run it twice to see how Radar distinguishes new opportunities from unchanged results. No account, API key or external data download is required for the sample scans.
 
 ![Synthetic demo dashboard showing source health and review queue](docs/screenshots/demo-dashboard.png)
 
-The screenshot uses invented sample data. See [the two-minute demo](docs/DEMO.md) to reproduce it locally.
+The project is MIT-licensed and designed for local use. Hosted deployment is not approved. See the [roadmap](ROADMAP.md), [security audit](SECURITY_AUDIT.md), [threat model](THREAT_MODEL.md), [source terms](DATA_SOURCES.md) and [architecture](ARCHITECTURE.md) for release criteria, or read the [contribution](CONTRIBUTING.md) and [security reporting](SECURITY.md) guides.
 
 ## Setup
 
